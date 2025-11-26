@@ -42,6 +42,7 @@ class FakeColorPickerRepository(private val context: Context) : ColorPickerRepos
             mapOf<ColorType, List<ColorOptionModel>>(
                 ColorType.WALLPAPER_COLOR to listOf(),
                 ColorType.PRESET_COLOR to listOf(),
+                ColorType.MIST_COLOR to listOf(),
             )
         )
     override val colorOptions: StateFlow<Map<ColorType, List<ColorOptionModel>>> =
@@ -95,6 +96,7 @@ class FakeColorPickerRepository(private val context: Context) : ColorPickerRepos
                             add(colorOptionModel)
                         }
                     },
+                ColorType.MIST_COLOR to listOf(),
             )
     }
 
@@ -142,6 +144,7 @@ class FakeColorPickerRepository(private val context: Context) : ColorPickerRepos
                             add(colorOption)
                         }
                     },
+                ColorType.MIST_COLOR to listOf(),
             )
     }
 
@@ -247,10 +250,24 @@ class FakeColorPickerRepository(private val context: Context) : ColorPickerRepos
                 )
             }
         }
+        val mistColorOptions = colorOptions[ColorType.MIST_COLOR]!!
+        val newMistColorOptions = buildList {
+            mistColorOptions.forEach { option ->
+                add(
+                    ColorOptionModel(
+                        key = option.key,
+                        colorOption = option.colorOption,
+                        isSelected = option.testEquals(colorOptionModel),
+                    )
+                )
+            }
+        }
+
         _colorOptions.value =
             mapOf(
                 ColorType.WALLPAPER_COLOR to newWallpaperColorOptions,
                 ColorType.PRESET_COLOR to newBasicColorOptions,
+                ColorType.MIST_COLOR to newMistColorOptions,
             )
     }
 
@@ -260,6 +277,7 @@ class FakeColorPickerRepository(private val context: Context) : ColorPickerRepos
         when ((selectedColorOption.colorOption as ColorOptionImpl).type) {
             ColorType.WALLPAPER_COLOR -> ColorOptionsProvider.COLOR_SOURCE_HOME
             ColorType.PRESET_COLOR -> ColorOptionsProvider.COLOR_SOURCE_PRESET
+            ColorType.MIST_COLOR -> ColorOptionsProvider.COLOR_SOURCE_PRESET
             else -> null
         }
 
